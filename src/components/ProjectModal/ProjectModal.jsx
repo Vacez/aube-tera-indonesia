@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ExternalLink, CheckCircle2, Sparkles, Layers, ShieldCheck, Zap, ArrowRight, Activity, Code } from 'lucide-react';
+import { X, ExternalLink, CheckCircle2, Sparkles, Layers, ShieldCheck, Zap, Activity } from 'lucide-react';
 import { Button } from '../Button/Button';
 import { getWhatsAppUrl } from '../../config/company';
 import { useLanguage } from '../../context/LanguageContext';

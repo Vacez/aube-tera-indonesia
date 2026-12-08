@@ -1,5 +1,4 @@
 import { supabase, isSupabaseConfigured, getSessionId } from '../lib/supabase';
-import { COMPANY_CONFIG } from '../config/company';
 
 /**
  * Helper to dynamically detect the target language of the user's message (en, vi, ja, id)
@@ -55,7 +54,7 @@ export const FREE_AI_QUOTA = 10;
 export const getCustomGeminiKey = () => {
   try {
     return localStorage.getItem('aube_gemini_api_key') || '';
-  } catch (e) {
+  } catch {
     return '';
   }
 };
@@ -111,7 +110,7 @@ export const getAiQuotaStatus = () => {
       hasCustomKey: false,
       isLimited: remaining <= 0
     };
-  } catch (e) {
+  } catch {
     return { used: 0, max: FREE_AI_QUOTA, remaining: FREE_AI_QUOTA, hasCustomKey: false, isLimited: false };
   }
 };
@@ -123,7 +122,7 @@ export const incrementAiUsage = () => {
     const newUsed = status.used + 1;
     localStorage.setItem('aube_ai_quota_used', String(newUsed));
     return getAiQuotaStatus();
-  } catch (e) {
+  } catch {
     return { used: 0, max: FREE_AI_QUOTA, remaining: FREE_AI_QUOTA, hasCustomKey: false, isLimited: false };
   }
 };
@@ -133,7 +132,7 @@ export const resetAiUsage = () => {
     localStorage.setItem('aube_ai_quota_used', '0');
     localStorage.setItem('aube_ai_quota_date', new Date().toISOString().slice(0, 10));
     return getAiQuotaStatus();
-  } catch (e) {
+  } catch {
     return { used: 0, max: FREE_AI_QUOTA, remaining: FREE_AI_QUOTA, hasCustomKey: false, isLimited: false };
   }
 };
@@ -770,215 +769,6 @@ export const estimateAIProject = async ({ projectType, features, language = 'id'
       ],
       disclaimer: disclaimers[langKey] || disclaimers['id']
     }
-  };
-};
-
-/**
- * Get AI Admin Business Insights
- */
-export const getAIAdminInsights = async (aggregatedData) => {
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const { data, error } = await supabase.functions.invoke('aube-ai', {
-        body: {
-          action: 'admin_insights',
-          aggregated_data: aggregatedData
-        }
-      });
-      if (!error && data && data.success) {
-        return { success: true, insights: data.insights };
-      }
-    } catch (err) {
-      console.warn('Insights Edge Function fallback:', err);
-    }
-  }
-
-  await new Promise((r) => setTimeout(r, 800));
-  return {
-    success: true,
-    insights: `### 📊 Summary Strategic Insights PT. AUBE TERA INDONESIA
-
-**1. Analisis Kebutuhan Klien:**
-- Permintaan tertinggi didominasi oleh **Web Application & Dashboard (42%)** dan **Mobile App Development (35%)**.
-- Fitur yang paling banyak diminta oleh calon klien mencakup **Payment Gateway Integration**, **Multi-role Admin Dashboard**, dan **WhatsApp Automation Notification**.
-
-**2. Rekomendasi Alokasi Tim & Solusi:**
-- Disarankan fokus menawarkan *bundle paket* "Web Application + Mobile App Sync" untuk klien kelas menengah.
-- Respon konsultasi awal via AUBE AI terbukti meningkatkan *qualified leads* hingga 38%.`
-  };
-};
-
-/**
- * Fetch AI Conversations history from Supabase and Local Storage
- */
-export const fetchAIConversations = async () => {
-  let dbConvs = [];
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('ai_conversations')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!error && Array.isArray(data)) dbConvs = data;
-    } catch (err) {
-      console.warn('Error fetching AI Conversations from Supabase:', err);
-    }
-  }
-
-  // Load local sessions saved by users in browser
-  let localConvs = [];
-  try {
-    const stored = localStorage.getItem('aube_ai_history_sessions');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed)) {
-        localConvs = parsed.map(s => ({
-          id: s.id,
-          title: s.title || 'Konsultasi Proyek AUBE AI',
-          messages_count: s.messages?.length || 0,
-          messages: s.messages || [],
-          created_at: s.updatedAt || new Date().toISOString(),
-          is_local: true,
-          project_brief: s.projectBrief || null
-        }));
-      }
-    }
-  } catch (e) {
-    console.warn('Could not read local chat sessions:', e);
-  }
-
-  // Deduplicate by ID
-  const map = new Map();
-  localConvs.forEach(c => map.set(c.id, c));
-  dbConvs.forEach(c => map.set(c.id, c));
-  const combined = Array.from(map.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-  if (combined.length > 0) {
-    return { success: true, data: combined };
-  }
-
-  // Fallback mock data for development
-  return {
-    success: true,
-    data: [
-      {
-        id: 'conv_1',
-        title: 'Konsultasi E-Commerce Toko Pakaian',
-        messages_count: 6,
-        created_at: new Date().toISOString(),
-        messages: [
-          { role: 'assistant', content: 'Halo! Saya AUBE AI, asisten digital PT. AUBE TERA INDONESIA. Ceritakan ide atau masalah yang ingin Anda selesaikan.' },
-          { role: 'user', content: 'Saya punya toko pakaian dan ingin membuat aplikasi mobile Android & iOS.' },
-          { role: 'assistant', content: 'Tentu! Kami sering membangun platform e-commerce dan aplikasi retail modern. Apakah Anda butuh integrasi Payment Gateway?' }
-        ]
-      },
-      {
-        id: 'conv_2',
-        title: 'Konsultasi Sistem Informasi Sekolah',
-        messages_count: 8,
-        created_at: new Date(Date.now() - 86400000).toISOString(),
-        messages: [
-          { role: 'assistant', content: 'Halo! Saya AUBE AI. Ada yang bisa dibantu?' },
-          { role: 'user', content: 'Saya punya sekolah dan ingin sistem untuk siswa dan guru.' },
-          { role: 'assistant', content: 'Untuk kebutuhan tersebut, solusi yang sangat relevan adalah Sistem Informasi Sekolah & Akademik.' }
-        ]
-      }
-    ]
-  };
-};
-
-/**
- * Fetch AI Project Briefs from Supabase and Local Storage
- */
-export const fetchProjectBriefs = async () => {
-  let dbBriefs = [];
-  if (isSupabaseConfigured && supabase) {
-    try {
-      const { data, error } = await supabase
-        .from('ai_project_briefs')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (!error && Array.isArray(data)) dbBriefs = data;
-    } catch (err) {
-      console.warn('Error fetching AI Project Briefs from Supabase:', err);
-    }
-  }
-
-  // Extract project briefs from local sessions
-  let localBriefs = [];
-  try {
-    const stored = localStorage.getItem('aube_ai_history_sessions');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed)) {
-        parsed.forEach(s => {
-          if (s.projectBrief) {
-            localBriefs.push({
-              id: 'brief_' + s.id,
-              conversation_id: s.id,
-              project_name: s.projectBrief.project_name || s.title || 'Project Brief AUBE AI',
-              business_type: s.projectBrief.business_type || 'Bisnis Retail / Umum',
-              objective: s.projectBrief.objective || s.title || '-',
-              platform: s.projectBrief.platform || 'Web/Mobile App',
-              complexity: s.projectBrief.complexity || 'Medium',
-              budget_range: s.projectBrief.budget_range || 'Rp 15 - 35 Juta',
-              timeline_estimate: s.projectBrief.timeline_estimate || '4 - 8 Minggu',
-              core_features: s.projectBrief.core_features || [],
-              admin_features: s.projectBrief.admin_features || [],
-              integrations: s.projectBrief.integrations || [],
-              technical_recommendation: s.projectBrief.technical_recommendation || '',
-              excluded_features: s.projectBrief.excluded_features || null,
-              created_at: s.updatedAt || new Date().toISOString(),
-              is_local: true
-            });
-          }
-        });
-      }
-    }
-  } catch (e) {
-    console.warn('Could not read local project briefs:', e);
-  }
-
-  const map = new Map();
-  localBriefs.forEach(b => map.set(b.id, b));
-  dbBriefs.forEach(b => map.set(b.id, b));
-  const combined = Array.from(map.values()).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-  if (combined.length > 0) {
-    return { success: true, data: combined };
-  }
-
-  // Fallback mock data for development
-  return {
-    success: true,
-    data: [
-      {
-        id: 'brief_1',
-        project_name: 'Fashion E-Commerce & Retail App',
-        business_type: 'Retail / Fashion',
-        objective: 'Membangun aplikasi mobile iOS & Android terpadu dengan payment gateway dan push notification.',
-        platform: 'Flutter Mobile App + Web Admin Dashboard',
-        complexity: 'Medium',
-        budget_range: 'Rp 30 - 60 Juta',
-        timeline_estimate: '6 Minggu',
-        core_features: ['Katalog Produk Interaktif', 'Checkout & Payment Gateway', 'Push Notification Diskon'],
-        admin_features: ['Dashboard Analitik Omset', 'Manajemen Stok'],
-        created_at: new Date().toISOString()
-      },
-      {
-        id: 'brief_2',
-        project_name: 'School Management & SPP Gateway',
-        business_type: 'Pendidikan / Sekolah',
-        objective: 'Sistem Informasi Sekolah terpadu untuk Raport Online, SPP, dan Absensi Guru.',
-        platform: 'Web Application (Laravel + React)',
-        complexity: 'Medium',
-        budget_range: 'Rp 25 - 50 Juta',
-        timeline_estimate: '8 Minggu',
-        core_features: ['Portal Siswa & Guru', 'Pembayaran SPP Online', 'Raport Digital'],
-        admin_features: ['Laporan Keuangan Sekolah', 'Manajemen Kelas & Guru'],
-        created_at: new Date(Date.now() - 86400000).toISOString()
-      }
-    ]
   };
 };
 

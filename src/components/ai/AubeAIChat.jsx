@@ -15,19 +15,31 @@ import {
   ChevronRight,
   MessageSquare,
   Volume2,
-  VolumeX,
-  Zap
+  VolumeX
 } from 'lucide-react';
 import { AIMessage } from './AIMessage';
 import { AIInput } from './AIInput';
 import { AIQuickPrompts } from './AIQuickPrompts';
 import { ProjectBriefCard } from './ProjectBriefCard';
 import { AILimitModal } from './AILimitModal';
-import { sendAIMessage, generateProjectBrief, detectMessageLanguage, getAiQuotaStatus } from '../../services/aiService';
+import { sendAIMessage, generateProjectBrief, detectMessageLanguage } from '../../services/aiService';
 import { submitLead } from '../../services/leadService';
 import { Button } from '../Button/Button';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
+
+const createSessionId = () => `sess_${Date.now()}`;
+const formatTimeNow = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const nowIsoString = () => new Date().toISOString();
+const readStoredSessions = () => {
+  try {
+    const stored = localStorage.getItem('aube_ai_history_sessions');
+    return stored ? JSON.parse(stored) : [];
+  } catch (e) {
+    console.warn('Could not load chat history:', e);
+    return [];
+  }
+};
 
 export const AubeAIChat = ({ isOpen, onClose }) => {
   const { isDark } = useTheme();
@@ -38,14 +50,14 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
     role: 'assistant',
     content: t('aiChat.welcomeMsg'),
     detectedLang: language,
-    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    timestamp: formatTimeNow()
   }), [t, language]);
 
   const [messages, setMessages] = useState(() => [{
     role: 'assistant',
     content: t('aiChat.welcomeMsg'),
     detectedLang: language,
-    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    timestamp: formatTimeNow()
   }]);
 
   const prevLangRef = useRef(language);
@@ -63,10 +75,11 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
     }
   }, [language, getInitialMessage]);
 
-  const [conversationId, setConversationId] = useState(() => 'sess_' + Date.now());
+  const [conversationId, setConversationId] = useState(createSessionId);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
   const [projectBrief, setProjectBrief] = useState(null);
+  const [briefRevision, setBriefRevision] = useState(0);
   const [customizedBrief, setCustomizedBrief] = useState(null);
   const [isGeneratingBrief, setIsGeneratingBrief] = useState(false);
   // Auto-Voice Assistant State (Enabled by default for two-way voice call)
@@ -76,23 +89,10 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
 
   // AI Quota & Limit Modal State
   const [showLimitModal, setShowLimitModal] = useState(false);
-  const [quotaStatus, setQuotaStatus] = useState(() => getAiQuotaStatus());
-
-  const updateQuotaStatus = () => {
-    setQuotaStatus(getAiQuotaStatus());
-  };
   
   // History Drawer State
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
-  const [savedSessions, setSavedSessions] = useState(() => {
-    try {
-      const stored = localStorage.getItem('aube_ai_history_sessions');
-      return stored ? JSON.parse(stored) : [];
-    } catch (e) {
-      console.warn('Could not load chat history:', e);
-      return [];
-    }
-  });
+  const [savedSessions, setSavedSessions] = useState(readStoredSessions);
 
   const [leadForm, setLeadForm] = useState({
     name: '',
@@ -111,7 +111,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
   const persistCurrentSession = (updatedMessages, currentBrief = null, explicitId = null) => {
     if (!updatedMessages || updatedMessages.length <= 1) return; // don't save empty welcome message
 
-    const activeId = explicitId || conversationId || ('sess_' + Date.now());
+    const activeId = explicitId || conversationId || createSessionId();
     const firstUserMsg = updatedMessages.find(m => m.role === 'user')?.content || 'Konsultasi Proyek IT';
     const title = firstUserMsg.length > 38 ? firstUserMsg.substring(0, 38) + '...' : firstUserMsg;
     const briefToSave = currentBrief !== undefined && currentBrief !== null ? currentBrief : (customizedBrief || projectBrief);
@@ -121,7 +121,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
       title,
       messages: updatedMessages,
       projectBrief: briefToSave,
-      updatedAt: new Date().toISOString()
+      updatedAt: nowIsoString()
     };
 
     setSavedSessions(prev => {
@@ -136,20 +136,6 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
       return updated;
     });
   };
-
-  // Keep savedSessions in sync whenever drawer opens or modal is opened
-  useEffect(() => {
-    if (isOpen || showHistoryDrawer) {
-      try {
-        const stored = localStorage.getItem('aube_ai_history_sessions');
-        if (stored) {
-          setSavedSessions(JSON.parse(stored));
-        }
-      } catch (e) {
-        console.warn('Could not reload chat history:', e);
-      }
-    }
-  }, [isOpen, showHistoryDrawer]);
 
   useEffect(() => {
     if (isOpen) {
@@ -171,7 +157,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
     if (messages.length > 1) {
       persistCurrentSession(messages, customizedBrief || projectBrief, conversationId);
     }
-    const newId = 'sess_' + Date.now();
+    const newId = createSessionId();
     setConversationId(newId);
     setMessages([getInitialMessage()]);
     setProjectBrief(null);
@@ -185,7 +171,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
     if (messages.length > 1) {
       persistCurrentSession(messages, customizedBrief || projectBrief, conversationId);
     }
-    const newId = 'sess_' + Date.now();
+    const newId = createSessionId();
     setConversationId(newId);
     setMessages([getInitialMessage()]);
     setProjectBrief(null);
@@ -201,6 +187,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
     setMessages(session.messages || [getInitialMessage()]);
     setConversationId(session.id);
     setProjectBrief(session.projectBrief || null);
+    setBriefRevision(prev => prev + 1);
     setCustomizedBrief(session.projectBrief || null);
     setShowHistoryDrawer(false);
     setErrorMsg(null);
@@ -226,7 +213,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
     const userMsg = {
       role: 'user',
       content: text,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      timestamp: formatTimeNow()
     };
 
     const newHistory = [...messages, userMsg];
@@ -247,7 +234,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
           role: 'assistant',
           content: `⚠️ **${t('tokenLimitModal.title')}**\n\n${t('tokenLimitModal.desc')}`,
           detectedLang: language,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          timestamp: formatTimeNow()
         };
         const finalHistory = [...newHistory, limitNoticeMsg];
         setMessages(finalHistory);
@@ -259,11 +246,11 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
           role: 'assistant',
           content: res.message,
           detectedLang: res.detectedLanguage || detectMessageLanguage(res.message, language),
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          timestamp: formatTimeNow()
         };
         const finalHistory = [...newHistory, assistantMsg];
         setMessages(finalHistory);
-        const activeId = res.conversationId || conversationId || ('sess_' + Date.now());
+        const activeId = res.conversationId || conversationId || createSessionId();
         if (conversationId !== activeId) {
           setConversationId(activeId);
         }
@@ -295,6 +282,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
 
       if (res.success && res.brief) {
         setProjectBrief(res.brief);
+        setBriefRevision(prev => prev + 1);
         persistCurrentSession(messages, res.brief, conversationId);
       } else {
         throw new Error('Could not generate brief');
@@ -427,7 +415,12 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
               {/* Button: Riwayat Obrolan */}
               <button
                 type="button"
-                onClick={() => setShowHistoryDrawer(!showHistoryDrawer)}
+                onClick={() => {
+                  if (!showHistoryDrawer) {
+                    setSavedSessions(readStoredSessions());
+                  }
+                  setShowHistoryDrawer(!showHistoryDrawer);
+                }}
                 className={`p-2 rounded-full border transition-all cursor-pointer relative ${
                   showHistoryDrawer
                     ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
@@ -581,6 +574,7 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
             {/* Generated Project Brief Result Card */}
             {projectBrief && (
               <ProjectBriefCard
+                key={`${conversationId}-${briefRevision}`}
                 brief={projectBrief}
                 onSubmitLead={(customized) => {
                   if (customized) {
@@ -727,11 +721,12 @@ export const AubeAIChat = ({ isOpen, onClose }) => {
         )}
 
         {/* AI Quota Limit & Subscription Modal */}
-        <AILimitModal
-          isOpen={showLimitModal}
-          onClose={() => setShowLimitModal(false)}
-          onKeyUpdated={updateQuotaStatus}
-        />
+        {showLimitModal && (
+          <AILimitModal
+            isOpen={showLimitModal}
+            onClose={() => setShowLimitModal(false)}
+          />
+        )}
 
       </div>
     </AnimatePresence>

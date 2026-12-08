@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   FileText, 
   Download, 
@@ -6,12 +6,8 @@ import {
   Check, 
   Sparkles, 
   HelpCircle, 
-  Layers, 
   Cpu, 
-  CheckSquare, 
-  Square,
   Sliders,
-  CheckCircle2,
   Pencil,
   Plus,
   Trash2,
@@ -57,29 +53,6 @@ export const ProjectBriefCard = ({ brief, onSubmitLead }) => {
 
   const [showAddIntegration, setShowAddIntegration] = useState(false);
   const [newIntegrationInput, setNewIntegrationInput] = useState('');
-
-  // Sync state if a new brief is generated or loaded
-  useEffect(() => {
-    if (brief) {
-      setEditableFields({
-        project_name: brief.project_name || '',
-        business_type: brief.business_type || '',
-        objective: brief.objective || '',
-        platform: brief.platform || '',
-        target_users: brief.target_users || '',
-        technical_recommendation: brief.technical_recommendation || ''
-      });
-      const core = brief.core_features || [];
-      const admin = brief.admin_features || [];
-      const integ = brief.integrations || [];
-      setCoreFeaturesList(core);
-      setAdminFeaturesList(admin);
-      setIntegrationsList(integ);
-      setSelectedCoreFeatures(core);
-      setSelectedAdminFeatures(admin);
-      setSelectedIntegrations(integ);
-    }
-  }, [brief]);
 
   if (!brief) return null;
 
@@ -393,8 +366,6 @@ export const ProjectBriefCard = ({ brief, onSubmitLead }) => {
   };
 
   const ui = uiTexts[language] || uiTexts['id'];
-  const allCore = brief.core_features || [];
-  const allAdmin = brief.admin_features || [];
 
   return (
     <div className={`rounded-3xl border p-5 sm:p-7 shadow-2xl my-4 backdrop-blur-xl transition-all ${

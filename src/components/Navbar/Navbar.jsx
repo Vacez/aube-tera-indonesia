@@ -8,6 +8,20 @@ import { COMPANY_CONFIG, getWhatsAppUrl } from '../../config/company';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 
+const NAV_SECTION_IDS = [
+  'home',
+  'about',
+  'vision-mission',
+  'services',
+  'technologies',
+  'portfolio',
+  'process',
+  'why-choose-us',
+  'testimonials',
+  'faq',
+  'contact',
+];
+
 export const Navbar = () => {
   const { t, language, setLanguage, currentLangObj, LANGUAGES } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
@@ -52,13 +66,13 @@ export const Navbar = () => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
-      const sections = navLinks.map(link => document.getElementById(link.id));
+      const sections = NAV_SECTION_IDS.map(id => document.getElementById(id));
       const scrollPos = window.scrollY + 140;
 
       for (let i = sections.length - 1; i >= 0; i--) {
         const sec = sections[i];
         if (sec && sec.offsetTop <= scrollPos) {
-          setActiveSection(navLinks[i].id);
+          setActiveSection(NAV_SECTION_IDS[i]);
           break;
         }
       }
@@ -66,7 +80,7 @@ export const Navbar = () => {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [navLinks]);
+  }, []);
 
   // Close dropdown on click outside
   useEffect(() => {

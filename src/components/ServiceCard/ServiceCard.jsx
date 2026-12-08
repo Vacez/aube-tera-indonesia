@@ -1,13 +1,35 @@
 import React from 'react';
-import * as Icons from 'lucide-react';
-import { ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  Bot,
+  Code2,
+  Cpu,
+  Database,
+  Globe,
+  LayoutDashboard,
+  Palette,
+  ShieldCheck,
+  Smartphone
+} from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+
+const SERVICE_ICONS = {
+  Bot,
+  Code2,
+  Cpu,
+  Database,
+  Globe,
+  LayoutDashboard,
+  Palette,
+  ShieldCheck,
+  Smartphone
+};
 
 export const ServiceCard = ({ service, onClick }) => {
   const { t } = useLanguage();
   const { isDark } = useTheme();
-  const IconComponent = Icons[service.icon] || Icons.Code2;
+  const IconComponent = SERVICE_ICONS[service.icon] || Code2;
 
   return (
     <div className={`group rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden relative border transition-all duration-300 ${

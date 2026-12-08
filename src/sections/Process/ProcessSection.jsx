@@ -1,10 +1,26 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { GitCommit } from 'lucide-react';
-import * as Icons from 'lucide-react';
+import {
+  CheckCircle2,
+  Code,
+  FileSearch,
+  GitCommit,
+  MessageSquare,
+  PenTool,
+  Rocket
+} from 'lucide-react';
 import { getProcessStepsData } from '../../data/process';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+
+const PROCESS_ICONS = {
+  CheckCircle2,
+  Code,
+  Figma: PenTool,
+  FileSearch,
+  MessageSquare,
+  Rocket
+};
 
 export const ProcessSection = () => {
   const { t, language } = useLanguage();
@@ -57,7 +73,7 @@ export const ProcessSection = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-5 relative z-10">
             {processSteps.slice(0, 6).map((stepItem, idx) => {
-              const IconComp = Icons[stepItem.icon] || Icons.Code;
+              const IconComp = PROCESS_ICONS[stepItem.icon] || Code;
               return (
                 <motion.div
                   key={stepItem.step}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, 
@@ -20,27 +20,23 @@ import {
 } from '../../services/aiService';
 import { COMPANY_CONFIG } from '../../config/company';
 
+const maskGeminiKey = (key) =>
+  key ? `${key.substring(0, 8)}...${key.substring(key.length - 4)}` : '';
+
 export const AILimitModal = ({ isOpen, onClose, onKeyUpdated }) => {
   const { isDark } = useTheme();
   const { t, language } = useLanguage();
   
-  const [apiKeyInput, setApiKeyInput] = useState('');
-  const [hasSavedKey, setHasSavedKey] = useState(false);
+  const [apiKeyInput, setApiKeyInput] = useState(() => maskGeminiKey(getCustomGeminiKey()));
+  const [hasSavedKey, setHasSavedKey] = useState(() => Boolean(getCustomGeminiKey()));
   const [showKeyForm, setShowKeyForm] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const refreshState = () => {
     const existingKey = getCustomGeminiKey();
     setHasSavedKey(Boolean(existingKey));
-    setApiKeyInput(existingKey ? `${existingKey.substring(0, 8)}...${existingKey.substring(existingKey.length - 4)}` : '');
+    setApiKeyInput(maskGeminiKey(existingKey));
   };
-
-  useEffect(() => {
-    if (isOpen) {
-      refreshState();
-      setSaveSuccess(false);
-    }
-  }, [isOpen]);
 
   if (!isOpen) return null;
 

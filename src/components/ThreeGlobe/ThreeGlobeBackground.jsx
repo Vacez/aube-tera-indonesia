@@ -484,7 +484,7 @@ export const ThreeGlobeBackground = ({ className = '', interactive = true, isFix
       }
 
       // Smooth inertia interpolation (lerp)
-      globeGroup.rotation.y += (targetRotationY - globeGroup.rotation.y) * 0.05;
+      globeGroup.rotation.y += (targetRotationY + mouseParallaxX * 0.25 - globeGroup.rotation.y) * 0.05;
       globeGroup.rotation.x += (targetRotationX + mouseParallaxY - globeGroup.rotation.x) * 0.05;
       globeGroup.position.y = 0.5 + Math.sin(elapsedTime * 0.8) * 0.15; // subtle hovering breath
 

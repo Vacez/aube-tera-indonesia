@@ -16,7 +16,7 @@ export const AIInput = ({ onSendMessage, isLoading }) => {
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
-        } catch (e) {
+        } catch {
           // ignore
         }
       }
@@ -34,7 +34,7 @@ export const AIInput = ({ onSendMessage, isLoading }) => {
     if (isListening) {
       try {
         recognitionRef.current?.stop();
-      } catch (e) {
+      } catch {
         // ignore
       }
       setIsListening(false);
@@ -89,7 +89,9 @@ export const AIInput = ({ onSendMessage, isLoading }) => {
     if (isListening && recognitionRef.current) {
       try {
         recognitionRef.current.stop();
-      } catch (e) {}
+      } catch {
+        // ignore
+      }
       setIsListening(false);
     }
     onSendMessage(text);

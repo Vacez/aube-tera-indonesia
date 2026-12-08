@@ -6,7 +6,7 @@ import { Button } from '../../components/Button/Button';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 
-export const getContactServiceOptions = (lang = 'id') => {
+const getContactServiceOptions = (lang = 'id') => {
   const options = {
     id: [
       { value: 'Website Development', label: 'Website Development' },
@@ -56,7 +56,7 @@ export const getContactServiceOptions = (lang = 'id') => {
   return options[lang] || options['id'];
 };
 
-export const getBudgetOptions = (service, lang = 'id') => {
+const getBudgetOptions = (service, lang = 'id') => {
   const isJa = lang === 'ja';
   const isEn = lang === 'en';
   const isVi = lang === 'vi';

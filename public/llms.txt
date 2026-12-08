@@ -1,0 +1,24 @@
+# PT. AUBE TERA INDONESIA
+
+> IT Solution & Software Development Partner — "Connecting Bermakna"
+
+PT. AUBE TERA INDONESIA adalah perusahaan pengembang perangkat lunak dan solusi teknologi informasi (IT Solution & Software House) yang berbasis di Tangerang, Banten, Indonesia.
+
+## Layanan Utama
+- **Website Development**: Company Profile interaktif, Landing Page konversi tinggi, E-Commerce, Corporate Web Portal.
+- **Mobile App Development**: Aplikasi Android & iOS (Flutter, React Native, Kotlin, Swift).
+- **Web Application**: Admin Dashboard, SaaS, Internal Operational Systems.
+- **Custom Software Development**: Software kustom sesuai alur proses bisnis, integrasi API & Payment Gateway (Midtrans, Xendit, Stripe), automasi workflow.
+- **UI/UX Design & Prototyping**: Riset pengguna, wireframing, high-fidelity prototype, design system.
+- **Business Information System**: ERP, CRM, Inventory, Keuangan, HR, dan Sistem Informasi Sekolah & Akademik.
+- **System Maintenance & Support**: Bug fixing, code audit, optimasi server & database, security patch.
+- **AI Development & Integration**: AI Chatbot & Assistant (Gemini / OpenAI API), RAG, Machine Learning, automasi cerdas.
+- **Digital Consulting & Strategy**: Audit digitalisasi, perencanaan automasi, migrasi infrastruktur cloud.
+
+## Informasi Resmi & Kontak
+- Website: https://aubetera.co.id/
+- Email: info@aubetera.co.id
+- WhatsApp: +62 822-1149-9289
+- Alamat: Serpong Suradita Indah Blok G11/1A, Tangerang, Banten, Indonesia
+- Jam Operasional: Senin - Jumat, 08:00 - 17:00 WIB
+- Bahasa Layanan: Bahasa Indonesia, English, Tiếng Việt, 日本語

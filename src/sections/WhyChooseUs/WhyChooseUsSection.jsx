@@ -1,10 +1,27 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import * as Icons from 'lucide-react';
-import { Sparkles, Zap } from 'lucide-react';
+import {
+  Cpu,
+  Headphones,
+  HeartHandshake,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+  Users
+} from 'lucide-react';
 import { getWhyChooseUsData } from '../../data/whyChooseUs';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+
+const WHY_ICONS = {
+  Cpu,
+  Headphones,
+  HeartHandshake,
+  ShieldCheck,
+  Sliders,
+  Sparkles,
+  Users
+};
 
 export const WhyChooseUsSection = () => {
   const { t, language } = useLanguage();
@@ -53,7 +70,7 @@ export const WhyChooseUsSection = () => {
         {/* 6 Features Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {itemsData.map((item, idx) => {
-            const IconComp = Icons[item.icon] || Icons.ShieldCheck;
+            const IconComp = WHY_ICONS[item.icon] || ShieldCheck;
             return (
               <motion.div
                 key={item.id}

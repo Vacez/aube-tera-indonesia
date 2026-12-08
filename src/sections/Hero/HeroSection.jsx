@@ -1,14 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, CheckCircle2, Smartphone, Layers, Terminal, Cpu, ShieldCheck, Zap, Activity } from 'lucide-react';
+import { ArrowRight, Sparkles, CheckCircle2, Smartphone, Layers, Terminal, ShieldCheck, Zap } from 'lucide-react';
 import { COMPANY_CONFIG, getWhatsAppUrl } from '../../config/company';
 import { Button } from '../../components/Button/Button';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { TechMarquee } from '../../components/TechMarquee/TechMarquee';
-import WebThreads from '../../components/WebThreads/WebThreads';
 
-export const HeroSection = ({ onOpenAi }) => {
+export const HeroSection = () => {
   const { t } = useLanguage();
   const { isDark } = useTheme();
 
@@ -212,7 +211,7 @@ export const HeroSection = ({ onOpenAi }) => {
                   <Smartphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className={`text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Mobile Apps</h4>
+                  <p className={`text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Mobile Apps</p>
                   <p className={`text-[10px] font-mono font-bold ${isDark ? 'text-cyan-400' : 'text-sky-600'}`}>iOS & Android Native</p>
                 </div>
               </div>
@@ -228,7 +227,7 @@ export const HeroSection = ({ onOpenAi }) => {
                   <Layers className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className={`text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Cloud Infrastructure</h4>
+                  <p className={`text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>Cloud Infrastructure</p>
                   <p className="text-[10px] font-mono text-emerald-500 font-bold">99.99% High Uptime</p>
                 </div>
               </div>

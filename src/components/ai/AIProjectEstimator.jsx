@@ -7,7 +7,7 @@ import { getWhatsAppUrl } from '../../config/company';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 
-export const getEstimatorProjectTypes = (lang = 'id') => {
+const getEstimatorProjectTypes = (lang = 'id') => {
   const types = {
     id: [
       { id: 'web_app', label: 'Web Application' },
@@ -49,7 +49,7 @@ export const getEstimatorProjectTypes = (lang = 'id') => {
   return types[lang] || types['id'];
 };
 
-export const getEstimatorFeatures = (lang = 'id') => {
+const getEstimatorFeatures = (lang = 'id') => {
   const features = {
     id: [
       { id: 'auth', label: 'Authentication (OTP / Login)' },

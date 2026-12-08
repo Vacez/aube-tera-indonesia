@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { User, Volume2, VolumeX } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -11,32 +11,9 @@ export const AIMessage = ({ message, autoSpeak }) => {
   const isSystem = message?.role === 'system';
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Stop speaking if component unmounts
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
-
-  // Handle auto-speak for new AI responses if enabled
-  useEffect(() => {
-    if (!isUser && !isSystem && autoSpeak && message?.content) {
-      speakMessage();
-    }
-  }, [message?.content, autoSpeak]);
-
-  const speakMessage = () => {
+  const startSpeech = useCallback(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert(t('aiChat.ttsNotSupported'));
-      return;
-    }
-
-    if (window.speechSynthesis.speaking && isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
+      return false;
     }
 
     window.speechSynthesis.cancel();
@@ -63,7 +40,7 @@ export const AIMessage = ({ message, autoSpeak }) => {
     utterance.rate = 1.0;
 
     // Pick matching voice if available in browser
-    if (typeof window !== 'undefined' && window.speechSynthesis.getVoices) {
+    if (window.speechSynthesis.getVoices) {
       const voices = window.speechSynthesis.getVoices();
       if (voices && voices.length > 0) {
         const matchingVoice = voices.find(v =>
@@ -82,7 +59,39 @@ export const AIMessage = ({ message, autoSpeak }) => {
     utterance.onerror = () => setIsSpeaking(false);
 
     window.speechSynthesis.speak(utterance);
+    return true;
+  }, [language, message?.content, message?.detectedLang]);
+
+  const speakMessage = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      alert(t('aiChat.ttsNotSupported'));
+      return;
+    }
+
+    if (window.speechSynthesis.speaking && isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    startSpeech();
   };
+
+  // Stop speaking if component unmounts
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  // Handle auto-speak for new AI responses if enabled
+  useEffect(() => {
+    if (!isUser && !isSystem && autoSpeak && message?.content) {
+      startSpeech();
+    }
+  }, [isUser, isSystem, autoSpeak, message?.content, startSpeech]);
 
   if (isSystem || !message) return null;
 

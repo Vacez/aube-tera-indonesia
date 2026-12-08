@@ -1,10 +1,53 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Cpu } from 'lucide-react';
-import * as Icons from 'lucide-react';
+import {
+  Box,
+  Cloud,
+  CloudRain,
+  Code,
+  Cpu,
+  Database,
+  FileCode,
+  Flame,
+  FolderGit2,
+  GitBranch,
+  Globe,
+  HardDrive,
+  Layers,
+  Network,
+  Palette,
+  Server,
+  Smartphone,
+  Terminal,
+  UploadCloud,
+  Zap
+} from 'lucide-react';
 import { TECH_STACK_DATA } from '../../data/technologies';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
+
+const TECH_ICONS = {
+  Box,
+  Cloud,
+  CloudRain,
+  Code,
+  Cpu,
+  Database,
+  FileCode,
+  Flame,
+  FolderGit2,
+  GitBranch,
+  Globe,
+  HardDrive,
+  Layers,
+  Network,
+  Palette,
+  Server,
+  Smartphone,
+  Terminal,
+  UploadCloud,
+  Zap
+};
 
 export const TechnologiesSection = () => {
   const { t } = useLanguage();
@@ -75,7 +118,7 @@ export const TechnologiesSection = () => {
 
               <div className="space-y-2.5">
                 {group.items.map((tech, techIdx) => {
-                  const IconComp = Icons[tech.icon] || Icons.Code;
+                  const IconComp = TECH_ICONS[tech.icon] || Code;
                   return (
                     <div
                       key={techIdx}

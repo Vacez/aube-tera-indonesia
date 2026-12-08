@@ -87,7 +87,7 @@ export const AboutSection = () => {
                     <CheckCircle className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className={`text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{feature.title}</h4>
+                    <h3 className={`text-xs font-bold ${isDark ? 'text-slate-100' : 'text-slate-900'}`}>{feature.title}</h3>
                     <p className={`text-[11px] mt-0.5 leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>{feature.desc}</p>
                   </div>
                 </div>
